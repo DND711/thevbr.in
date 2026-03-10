@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VBR Bar & Kitchen | Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <style>
+        body {
+            background-color: #030303;
+            color: white;
+        }
+
+        .tab-btn.active {
+            border-bottom: 2px solid #FF2E93;
+            color: #FF2E93;
+        }
+    </style>
+</head>
+
+<body class="p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6 text-[#FF2E93]">VBR Bar Admin Dashboard</h1>
+
+        <!-- Auth Section -->
+        <div id="auth-section" class="bg-[#111] p-6 rounded-2xl mb-8 border border-gray-800">
+            <h2 class="text-xl font-semibold mb-4">Admin Login</h2>
+            <input type="email" id="email" placeholder="Admin Email"
+                class="w-full bg-black border border-gray-700 p-3 rounded mb-4 text-white">
+            <input type="password" id="password" placeholder="Password"
+                class="w-full bg-black border border-gray-700 p-3 rounded mb-4 text-white">
+            <button onclick="login()"
+                class="px-6 py-3 bg-[#FF2E93] rounded font-bold text-white hover:bg-pink-600 transition">Log In</button>
+            <p id="auth-error" class="text-red-500 mt-3"></p>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <!-- Navigation Tabs -->
+                <div class="flex gap-6 font-bold text-gray-500 overflow-x-auto whitespace-nowrap">
+                    <button onclick="switchTab('reviews')" id="tab-reviews"
+                        class="tab-btn pb-2 hover:text-white transition">Manage Reviews</button>
+                    <button onclick="switchTab('content')" id="tab-content"
+                        class="tab-btn pb-2 hover:text-white transition">Main Content</button>
+                    <button onclick="switchTab('menu')" id="tab-menu"
+                        class="tab-btn pb-2 hover:text-white transition">Manage Menu</button>
+                </div>
+                <button onclick="logout()" class="text-gray-400 hover:text-white text-sm">Log Out</button>
+            </div>
+
+            <!-- TAB: REVIEWS -->
+            <div id="section-reviews" class="hidden">
+                <!-- Add New Review Form -->
+                <div class="bg-[#111] p-6 rounded-2xl mb-8 border border-gray-800">
+                    <h3 class="font-bold mb-4 text-lg">Add New Review</h3>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <input type="text" id="reviewerName" placeholder="Reviewer Name"
+                            class="w-full bg-black border border-gray-700 p-3 rounded text-white">
+                        <input type="text" id="reviewTime" placeholder="Time (e.g., '2 weeks ago')"
+                            class="w-full bg-black border border-gray-700 p-3 rounded text-white">
+                    </div>
+                    <input type="number" id="reviewRating" min="1" max="5" value="5" placeholder="Rating (1-5)"
+                        class="w-full bg-black border border-gray-700 p-3 rounded mb-4 text-white">
+                    <textarea id="reviewText" placeholder="Review Text" rows="3"
+                        class="w-full bg-black border border-gray-700 p-3 rounded mb-4 text-white"></textarea>
+                    <button onclick="addReview()"
+                        class="px-6 py-3 bg-[#FF2E93] rounded font-bold text-white hover:bg-pink-600 transition w-full">Publish
+                        Review</button>
+                </div>
+
+                <!-- Existing Reviews List -->
+                <h3 class="font-bold mb-4 text-xl">Current Live Reviews</h3>
+                <div id="reviewsList" class="space-y-4">
+                    <p class="text-gray-500 italic">Loading reviews from database...</p>
+                </div>
+            </div>
+
+            <!-- TAB: CONTENT -->
+            <div id="section-content" class="hidden">
+                <div class="bg-[#111] p-6 rounded-2xl mb-8 border border-gray-800">
+                    <h3 class="font-bold mb-4 text-xl text-[#FFD700]">Hero Section</h3>
+                    <input type="text" id="heroLabel" placeholder="Subtitle Label (e.g. Premium Nightlife)"
+                        class="w-full bg-black border border-gray-700 p-3 rounded mb-3 text-white">
+                    <input type="text" id="heroTitle1" placeholder="Title Part 1 (e.g. Unleash The)"
+                        class="w-full bg-black border border-gray-700 p-3 rounded mb-3 text-white">
+                    <input type="text" id="heroTitle2" placeholder="Title Part 2 (e.g. Night.)"
+                        class="w-full bg-black border border-gray-700 p-3 rounded mb-3 text-white">
+                    <textarea id="heroDesc" placeholder="Hero Description" rows="2"
+                        class="w-full bg-black border border-gray-700 p-3 rounded mb-6 text-white"></textarea>
+
+                    <h3 class="font-bold mb-4 text-xl text-[#FFD700]">About Section</h3>
+                    <input type="text" id="aboutTitle" placeholder="About Heading"
+                        class="w-full bg-black border border-gray-700 p-3 rounded mb-3 text-white">
+                    <textarea id="aboutDesc" placeholder="About Subtitle Text" rows="2"
+                        class="w-full bg-black border border-gray-700 p-3 rounded mb-6 text-white"></textarea>
+
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">Stat 1</label>
+                            <input type="text" id="stat1Num" placeholder="Number (500+)"
+                                class="w-full bg-black border border-gray-700 p-2 rounded mb-2 text-white">
+                            <input type="text" id="stat1Label" placeholder="Label (Vibers Weekly)"
+                                class="w-full bg-black border border-gray-700 p-2 rounded text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">Stat 2</label>
+                            <input type="text" id="stat2Num" placeholder="Number (50+)"
+                                class="w-full bg-black border border-gray-700 p-2 rounded mb-2 text-white">
+                            <input type="text" id="stat2Label" placeholder="Label (Signature Pours)"
+                                class="w-full bg-black border border-gray-700 p-2 rounded text-white">
+                        </div>
+                    </div>
+
+                    <!-- Images -->
+                    <h3 class="font-bold mb-4 text-xl text-[#FFD700]">Images</h3>
+                    <label class="block text-xs text-gray-500 mb-1">About Image URL</label>
+                    <input type="text" id="aboutImg" placeholder="Image URL"
+                        class="w-full bg-black border border-gray-700 p-3 rounded mb-4 text-white">
+
+                    <button onclick="saveContent()"
+                        class="px-6 py-3 bg-[#FF2E93] rounded font-bold text-white hover:bg-pink-600 transition w-full mt-4">Save
+                        Site Changes</button>
+                    <p id="save-msg" class="text-green-400 mt-2 hidden">Saved successfully!</p>
+                </div>
+            </div>
+
+            <!-- TAB: MENU -->
+            <div id="section-menu" class="hidden">
+                <!-- Add New Menu Form -->
+                <div class="bg-[#111] p-6 rounded-2xl mb-8 border border-gray-800">
+                    <h3 class="font-bold mb-4 text-lg">Add New Menu Item</h3>
+                    <button onclick="uploadMenuImage()" class="w-full mb-4 px-4 py-3 border border-[#FF2E93]/40 text-[#FF2E93] rounded font-bold hover:bg-[#FF2E93]/10 transition">Upload Menu Card Image</button>
+                    <img id="menuImagePreview" src="" alt="Menu card preview" class="hidden w-full h-48 object-cover rounded-xl border border-gray-700 mb-4">
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <input type="text" id="menuName" placeholder="Item Name (e.g. Neon Sunset)"
+                            class="w-full bg-black border border-gray-700 p-3 rounded text-white">
+                        <select id="menuCategory" class="w-full bg-black border border-gray-700 p-3 rounded text-white">
+                            <option value="Signature Mixes">Signature Mixes</option>
+                            <option value="Premium Drops">Premium Drops</option>
+                            <option value="Brews & Bites">Brews & Bites</option>
+                        </select>
+                    </div>
+                    <input type="number" id="menuPrice" placeholder="Price (₹)"
+                        class="w-full bg-black border border-gray-700 p-3 rounded mb-4 text-white">
+                    <textarea id="menuDesc" placeholder="Description (e.g. Vodka, Passion Fruit, Smoke)" rows="2"
+                        class="w-full bg-black border border-gray-700 p-3 rounded mb-4 text-white"></textarea>
+                    <button onclick="addMenuItem()"
+                        class="px-6 py-3 bg-[#FF2E93] rounded font-bold text-white hover:bg-pink-600 transition w-full">Publish
+                        Menu Item</button>
+                </div>
+
+                <!-- Existing Menu List -->
+                <h3 class="font-bold mb-4 text-xl">Current Live Menu</h3>
+                <div id="menuList" class="space-y-4">
+                    <p class="text-gray-500 italic">Loading menu from database...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="menu-file-uploader" accept="image/*" class="hidden">
+
+    <!-- Firebase SDK Setup -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+
+        // VBR Firebase Configuration (REPLACE with your actual config from Firebase Console settings)
+        const firebaseConfig = {
+            apiKey: "AIzaSyCQQ6oJK2brpW6-WLMyK-SxzNKxT73vCmY",
+            authDomain: "vbr-restro-bar.firebaseapp.com",
+            projectId: "vbr-restro-bar",
+            storageBucket: "vbr-restro-bar.firebasestorage.app",
+            messagingSenderId: "123412334440",
+            appId: "1:123412334440:web:48c83250a07675b83338dd"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // UI Elements
+        const authSection = document.getElementById('auth-section');
+        const dashboardSection = document.getElementById('dashboard-section');
+        const errorMsg = document.getElementById('auth-error');
+        const reviewsList = document.getElementById('reviewsList');
+
+        const menuList = document.getElementById('menuList');
+        const menuFileUploader = document.getElementById('menu-file-uploader');
+        let uploadedMenuImageUrl = '';
+
+        const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/dtmrsqein/image/upload";
+        const CLOUDINARY_UPLOAD_PRESET = "b7oltt2n";
+
+        menuFileUploader.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+                formData.append('folder', 'vbr-restro-bar/menu');
+
+                const response = await fetch(CLOUDINARY_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Upload failed: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                uploadedMenuImageUrl = data.secure_url;
+
+                const preview = document.getElementById('menuImagePreview');
+                preview.src = uploadedMenuImageUrl;
+                preview.classList.remove('hidden');
+            } catch (error) {
+                alert("Error uploading image: " + error.message);
+            } finally {
+                menuFileUploader.value = '';
+            }
+        });
+
+        // Tabs logic
+        window.switchTab = (tab) => {
+            document.getElementById('section-reviews').classList.add('hidden');
+            document.getElementById('section-content').classList.add('hidden');
+            document.getElementById('section-menu').classList.add('hidden');
+            document.getElementById('tab-reviews').classList.remove('active');
+            document.getElementById('tab-content').classList.remove('active');
+            document.getElementById('tab-menu').classList.remove('active');
+
+            if (tab === 'reviews') {
+                document.getElementById('section-reviews').classList.remove('hidden');
+                document.getElementById('tab-reviews').classList.add('active');
+            } else if (tab === 'menu') {
+                document.getElementById('section-menu').classList.remove('hidden');
+                document.getElementById('tab-menu').classList.add('active');
+                loadMenu();
+            } else {
+                document.getElementById('section-content').classList.remove('hidden');
+                document.getElementById('tab-content').classList.add('active');
+                loadContent(); // Fetch current content when tab opens
+            }
+        };
+
+        // Auth State Listener
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                authSection.classList.add('hidden');
+                dashboardSection.classList.remove('hidden');
+                switchTab('reviews');
+                loadReviews();
+            } else {
+                authSection.classList.remove('hidden');
+                dashboardSection.classList.add('hidden');
+            }
+        });
+
+        // Global functions for inline handlers
+        window.login = async () => {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                errorMsg.innerText = '';
+            } catch (error) {
+                errorMsg.innerText = "Error: " + error.message;
+            }
+        };
+
+        window.logout = () => signOut(auth);
+
+        window.uploadMenuImage = () => {
+            menuFileUploader.click();
+        };
+
+        window.addReview = async () => {
+            const name = document.getElementById('reviewerName').value;
+            const time = document.getElementById('reviewTime').value;
+            const rating = parseInt(document.getElementById('reviewRating').value);
+            const text = document.getElementById('reviewText').value;
+
+            if (!name || !time || !text) {
+                alert("Please fill in all fields.");
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, "reviews"), {
+                    name,
+                    time,
+                    rating,
+                    text,
+                    createdAt: serverTimestamp()
+                });
+
+                // Clear form
+                document.getElementById('reviewerName').value = '';
+                document.getElementById('reviewTime').value = '';
+                document.getElementById('reviewText').value = '';
+
+                loadReviews(); // Refresh list
+            } catch (e) {
+                alert("Error adding review: " + e.message);
+            }
+        };
+
+        window.deleteReview = async (id) => {
+            if (confirm("Are you sure you want to delete this review from the public website?")) {
+                try {
+                    await deleteDoc(doc(db, "reviews", id));
+                    loadReviews(); // Refresh
+                } catch (e) {
+                    alert("Error deleting: " + e.message);
+                }
+            }
+        }
+
+        async function loadReviews() {
+            reviewsList.innerHTML = '';
+            const q = query(collection(db, "reviews"), orderBy("createdAt", "desc"));
+
+            try {
+                const querySnapshot = await getDocs(q);
+                if (querySnapshot.empty) {
+                    reviewsList.innerHTML = '<p class="text-gray-500 italic">No reviews found. Add one above.</p>';
+                    return;
+                }
+
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const card = document.createElement('div');
+                    card.className = "bg-black border border-gray-800 p-4 rounded-xl flex justify-between items-center";
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="font-bold text-[#FFD700]">${'★'.repeat(data.rating)}</span>
+                                <span class="font-bold">${data.name}</span>
+                                <span class="text-xs text-gray-500">${data.time}</span>
+                            </div>
+                            <p class="text-sm text-gray-400">"${data.text}"</p>
+                        </div>
+                        <button onclick="deleteReview('${doc.id}')" class="p-2 text-red-500 hover:bg-red-900/20 rounded transition">
+                            <iconify-icon icon="ph:trash-bold"></iconify-icon>
+                        </button>
+                    `;
+                    reviewsList.appendChild(card);
+                });
+            } catch (error) {
+                reviewsList.innerHTML = `<p class="text-red-500">Error loading reviews from database. Have you enabled Firestore in the Firebase Console? (${error.code})</p>`;
+            }
+        }
+
+        async function loadContent() {
+            try {
+                const docSnap = await getDoc(doc(db, "site_content", "main"));
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    document.getElementById("heroLabel").value = data.heroLabel || "Premium Nightlife Experience";
+                    document.getElementById("heroTitle1").value = data.heroTitle1 || "Unleash The";
+                    document.getElementById("heroTitle2").value = data.heroTitle2 || "Night.";
+                    document.getElementById("heroDesc").value = data.heroDesc || "The pulse of Warangal. Crafted cocktails, electric vibes, and an unforgettable premium experience.";
+
+                    document.getElementById("aboutTitle").value = data.aboutTitle || "More Than A Bar";
+                    document.getElementById("aboutDesc").value = data.aboutDesc || "VBR is the quintessential Gen-Z hangout and premium dining spot in Hanamkonda. Ditch the boring, embrace the aesthetic.";
+                    document.getElementById("stat1Num").value = data.stat1Num || "500+";
+                    document.getElementById("stat1Label").value = data.stat1Label || "Vibers Weekly";
+                    document.getElementById("stat2Num").value = data.stat2Num || "50+";
+                    document.getElementById("stat2Label").value = data.stat2Label || "Signature Pours";
+                    document.getElementById("aboutImg").value = data.aboutImg || "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=1200&q=80";
+                }
+            } catch (e) {
+                console.error("Could not load content", e);
+            }
+        }
+
+        window.saveContent = async () => {
+            try {
+                await setDoc(doc(db, "site_content", "main"), {
+                    heroLabel: document.getElementById("heroLabel").value,
+                    heroTitle1: document.getElementById("heroTitle1").value,
+                    heroTitle2: document.getElementById("heroTitle2").value,
+                    heroDesc: document.getElementById("heroDesc").value,
+                    aboutTitle: document.getElementById("aboutTitle").value,
+                    aboutDesc: document.getElementById("aboutDesc").value,
+                    stat1Num: document.getElementById("stat1Num").value,
+                    stat1Label: document.getElementById("stat1Label").value,
+                    stat2Num: document.getElementById("stat2Num").value,
+                    stat2Label: document.getElementById("stat2Label").value,
+                    aboutImg: document.getElementById("aboutImg").value,
+                });
+
+                const msg = document.getElementById('save-msg');
+                msg.classList.remove('hidden');
+                setTimeout(() => msg.classList.add('hidden'), 3000);
+            } catch (e) {
+                alert("Error saving context: " + e.message);
+            }
+        };
+
+        // MENU LOGIC
+        window.addMenuItem = async () => {
+            const name = document.getElementById('menuName').value;
+            const category = document.getElementById('menuCategory').value;
+            const price = document.getElementById('menuPrice').value;
+            const desc = document.getElementById('menuDesc').value;
+
+            if (!name || !price || !category) {
+                alert("Please fill in Name, Category, and Price.");
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, "menu"), {
+                    name,
+                    category,
+                    price,
+                    desc,
+                    imageUrl: uploadedMenuImageUrl,
+                    createdAt: serverTimestamp()
+                });
+
+                document.getElementById('menuName').value = '';
+                document.getElementById('menuPrice').value = '';
+                document.getElementById('menuDesc').value = '';
+                uploadedMenuImageUrl = '';
+                const preview = document.getElementById('menuImagePreview');
+                preview.src = '';
+                preview.classList.add('hidden');
+
+                loadMenu();
+            } catch (e) {
+                alert("Error adding menu item: " + e.message);
+            }
+        };
+
+        window.deleteMenuItem = async (id) => {
+            if (confirm("Are you sure you want to delete this menu item?")) {
+                try {
+                    await deleteDoc(doc(db, "menu", id));
+                    loadMenu();
+                } catch (e) {
+                    alert("Error deleting: " + e.message);
+                }
+            }
+        };
+
+        async function loadMenu() {
+            menuList.innerHTML = '';
+            const q = query(collection(db, "menu"), orderBy("createdAt", "desc"));
+
+            try {
+                const querySnapshot = await getDocs(q);
+                if (querySnapshot.empty) {
+                    menuList.innerHTML = '<p class="text-gray-500 italic">No menu items found. Add one above.</p>';
+                    return;
+                }
+
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const card = document.createElement('div');
+                    card.className = "bg-black border border-gray-800 p-4 rounded-xl flex justify-between items-center";
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="font-bold text-white">${data.name}</span>
+                                <span class="text-xs text-[#FF2E93] px-2 py-0.5 rounded-full bg-[#FF2E93]/10">${data.category}</span>
+                            </div>
+                            ${data.imageUrl ? `<img src="${data.imageUrl}" alt="${data.name}" class="w-24 h-24 object-cover rounded-lg border border-gray-700 mb-2">` : ''}
+                            <p class="text-sm text-gray-400 mb-1">${data.desc || ''}</p>
+                            <span class="font-bold text-[#FFD700]">₹${data.price}</span>
+                        </div>
+                        <button onclick="deleteMenuItem('${doc.id}')" class="p-2 text-red-500 hover:bg-red-900/20 rounded transition">
+                            <iconify-icon icon="ph:trash-bold"></iconify-icon>
+                        </button>
+                    `;
+                    menuList.appendChild(card);
+                });
+            } catch (error) {
+                menuList.innerHTML = `<p class="text-red-500">Error loading menu list: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+
+</html>
