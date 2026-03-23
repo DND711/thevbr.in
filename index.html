@@ -205,6 +205,11 @@
             }
         }
     </script>
+    <script>
+      if (window.location.hostname === 'vbr-restro-bar.web.app' || window.location.hostname === 'vbr-restro-bar.firebaseapp.com') {
+        window.location.href = 'https://thevbr.in' + window.location.pathname + window.location.search;
+      }
+    </script>
     <style>
         body {
             background-color: #030303;
